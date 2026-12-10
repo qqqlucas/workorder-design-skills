@@ -1,0 +1,107 @@
+/* ==========================================================================
+   工单平台移动端 / H5 Design Token (uni-app + Vue 3 · 375px = 750rpx)
+   来源：工单平台-移动端设计文档规范 (oDeGy9KkedOHzUp3Mt1vQG) + 集团移动端规范 (2224:21038)
+   ========================================================================== */
+
+page, :root {
+  /* Brand & Semantic Status (锁定) */
+  --wo-brand: #0E5CE3;
+  --wo-brand-pressed: #0958D9;
+  --wo-brand-soft: #ECF3FD;
+  --wo-brand-border: #B8D1F9;
+
+  --wo-success: #05B091;             /* 品牌青绿完成态 */
+  --wo-success-soft: #E6F7F4;
+  --wo-success-border: #C4EED3;
+
+  --wo-warning: #A35F00;
+  --wo-warning-bg: #F29E0D;
+  --wo-warning-accent: #FCBC4F;      /* 暖橙强调与蓝卡扣分警告 */
+  --wo-warning-soft: #FFF8E6;
+  --wo-warning-border: #FAD69E;
+
+  --wo-error: #D9363E;
+  --wo-error-text: #CF1322;
+  --wo-error-soft: #FFF1F0;
+  --wo-error-border: #F9C6CA;
+
+  --wo-info: #0266CC;
+  --wo-info-soft: #DFF0FF;
+
+  /* Surfaces */
+  --wo-bg-canvas: #EDEFF3;           /* 移动端画布灰底 */
+  --wo-bg-surface: #FFFFFF;          /* 常规纯白卡片 */
+  --wo-bg-surface-glass: rgba(255, 255, 255, 0.80); /* 首页 80% 玻璃白卡 */
+  --wo-bg-subtle: #F8F9FB;
+  --wo-bg-secondary: #EFF1F5;
+  --wo-bg-disabled: #E0E4EB;
+  --wo-bg-banner-promo: #E0E6FA;
+  --wo-bg-inverse: rgba(26, 26, 26, 0.88);
+  --wo-bg-scrim: rgba(0, 0, 0, 0.40);
+
+  /* 06e 精简沉淀的 3 个蓝卡与分割线 Token */
+  --wo-bg-on-brand-subtle: rgba(255, 255, 255, 0.10);
+  --wo-text-on-brand-muted: rgba(255, 255, 255, 0.65);
+  --wo-border-subtle: rgba(0, 0, 0, 0.05);
+
+  /* Typography (Cool-Slate 层级) */
+  --wo-text-strong: #262626;
+  --wo-text-heading: #454E5F;
+  --wo-text-primary: #434343;
+  --wo-text-secondary: #5C677A;
+  --wo-text-auxiliary: #7C8698;
+  --wo-text-disabled: #CACFD8;
+  --wo-text-on-brand: #FFFFFF;
+  --wo-text-on-brand-warning: #FCBC4F;
+
+  /* Borders */
+  --wo-border-default: #E0E4EB;
+  --wo-border-strong: #D9D9D9;
+
+  /* Rank Medals */
+  --wo-rank-gold: #FBBF24;
+  --wo-rank-silver: #D1D5DB;
+  --wo-rank-bronze: #D97707;
+
+  /* Radius (rpx 基准：1px = 2rpx) */
+  --wo-radius-tag: 6rpx;             /* 3px Tag */
+  --wo-radius-btn: 12rpx;            /* 6px Button & Input */
+  --wo-radius-card: 24rpx;           /* 12px Card */
+  --wo-radius-sheet: 32rpx;          /* 16px Bottom Sheet */
+  --wo-radius-full: 9999rpx;
+
+  /* Spacing & Elevation */
+  --wo-page-margin: 16rpx;           /* 8px 外边距，375px 视口卡片宽 359px */
+  --wo-card-pad: 24rpx;              /* 12px 卡片内边距 */
+  --wo-shadow-card: 0 8rpx 8rpx rgba(81, 127, 210, 0.05); /* Elevation/1 Soft Blue Card */
+}
+
+/* ==========================================================================
+   Dark Mode (.theme-dark)
+   ========================================================================== */
+.theme-dark {
+  --wo-brand: #0E5CE3;
+  --wo-brand-text: #69B1FF;
+  --wo-brand-soft: #063485;
+  --wo-success: #7EE2A8;
+  --wo-success-soft: #0F2B1C;
+  --wo-warning: #FFC94A;
+  --wo-warning-soft: #2E2108;
+  --wo-error-text: #FF9C9D;
+  --wo-error-soft: #2E1214;
+
+  --wo-bg-canvas: #141414;
+  --wo-bg-surface: #262626;
+  --wo-bg-surface-glass: rgba(34, 38, 46, 0.80);
+  --wo-bg-subtle: #1B1B1B;
+  --wo-bg-secondary: #2E3542;
+  --wo-bg-on-brand-subtle: rgba(255, 255, 255, 0.12);
+  --wo-border-subtle: rgba(255, 255, 255, 0.10);
+
+  --wo-text-strong: #FFFFFF;
+  --wo-text-heading: #FFFFFF;
+  --wo-text-primary: #F5F7FA;
+  --wo-text-secondary: #CACFD8;
+  --wo-text-auxiliary: #A2AAB9;
+  --wo-border-default: #4A4A4A;
+}

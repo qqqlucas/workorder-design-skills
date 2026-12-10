@@ -1,0 +1,152 @@
+/* ==========================================================================
+   工单平台 PC 管理端 Design Token (Vue 2 + ant-design-vue)
+   来源：用工系统-Web设计规范 (Bnr3JZ7eUKGdhIyf2b3z0k) + 集团规范 (22194:52796 / 25088:9101)
+   ========================================================================== */
+
+:root {
+  /* Brand & Semantic */
+  --wo-brand: #0E5CE3;
+  --wo-brand-hover: #0A4AC0;
+  --wo-brand-active: #002D96;
+  --wo-brand-disabled: #60A4FC;
+  --wo-brand-bg-subtle: #EBF2FF;
+  --wo-brand-focus-ring: #BDD5FF;
+
+  /* Surfaces (集团规范严格锁定) */
+  --wo-bg-page: #F2F3F5;             /* 整个页面灰色背景 */
+  --wo-bg-canvas: #FFFFFF;           /* 单张通体白卡背景 */
+  --wo-bg-subtle: #F8F9FB;
+  --wo-bg-muted: #F2F3F5;            /* 集团次按钮面性底色 */
+  --wo-bg-disabled: #F5F6F8;
+  --wo-bg-detail-shell: #F2F3F5;     /* 706⇄1196 工单详情侧栏灰底壳 */
+  --wo-bg-mask: rgba(0, 0, 0, 0.45); /* 弹窗/抽屉黑色蒙层 45% */
+  --wo-bg-scrollbar: #C1C1C1;
+
+  /* Table Tokens — 悬停必须使用不透明实色 #F1F5FD（#0E5CE3@6% 叠白等效值），严禁 rgba 防止 sticky 固定列透底重叠 */
+  --wo-table-header-bg: #F7F8FA;
+  --wo-table-header-h: 44px;
+  --wo-table-row-hover: #F1F5FD;
+  --wo-table-row-selected: #F7F8FA;
+  --wo-table-row-compact: 40px;
+  --wo-table-row-default: 48px;
+  --wo-table-row-comfortable: 64px;
+
+  /* Text */
+  --wo-text-heading: #1F2633;
+  --wo-text-primary: #454E5F;
+  --wo-text-secondary: #5C677A;
+  --wo-text-tertiary: #7C8698;
+  --wo-text-secondary-btn: rgba(0, 0, 0, 0.65);
+  --wo-text-disabled: #B0B8C7;
+  --wo-text-inverse: #FFFFFF;
+  --wo-text-link: #0E5CE3;
+
+  /* Borders & Dividers */
+  --wo-border-default: #E0E4EB;
+  --wo-border-divider-subtle: #EFF1F5;
+  --wo-border-section-divider: rgba(0, 0, 0, 0.09); /* 筛选区与表格分割线 */
+  --wo-border-upload: rgba(0, 0, 0, 0.15);          /* 上传按钮线性描边 */
+
+  /* Status (四语义唯一词表：取消/跳过用灰不用红) */
+  --wo-status-info: #0E5CE3;
+  --wo-status-info-bg: #EBF2FF;
+  --wo-status-success: #05B091;
+  --wo-status-success-bg: #E6F7F4;
+  --wo-status-warning: #D97706;
+  --wo-status-warning-bg: #FFF8E6;
+  --wo-status-error: #D9363E;
+  --wo-status-error-bg: #FFF1F0;
+  --wo-status-error-border: #FFB8B5;
+  --wo-status-neutral: #7C8698;
+  --wo-status-neutral-bg: #F2F3F5;
+
+  /* Layout Dimensions */
+  --wo-topbar-h: 48px;
+  --wo-tabbar-h: 40px;
+  --wo-sidebar-w: 208px;
+  --wo-sidebar-collapsed-w: 56px;
+  --wo-page-gutter: 16px;
+  --wo-modal-header-h: 56px;
+  --wo-modal-footer-h: 56px;
+  --wo-modal-padding-x: 24px;
+  --wo-detail-narrow-w: 706px;
+  --wo-detail-wide-w: 1196px;
+  --wo-detail-footer-readonly-h: 56px;
+  --wo-detail-footer-h: 64px;
+
+  /* Shadows */
+  --wo-shadow-popover: 0 6px 16px rgba(15, 23, 42, 0.12), 0 1px 3px rgba(15, 23, 42, 0.06);
+  --wo-shadow-drawer: -4px 0 20px rgba(15, 23, 42, 0.10);
+}
+
+/* ==========================================================================
+   ant-design-vue 集团一致性覆写
+   ========================================================================== */
+.wo-btn-secondary.ant-btn {
+  background-color: var(--wo-bg-muted);
+  border-color: transparent;
+  color: var(--wo-text-secondary-btn);
+}
+.wo-btn-secondary.ant-btn:hover {
+  background-color: #E5E7EB;
+  color: var(--wo-text-heading);
+}
+.wo-btn-upload.ant-btn {
+  background-color: #FFFFFF;
+  border-color: var(--wo-border-upload);
+  color: var(--wo-text-primary);
+}
+
+/* 表格行悬停主色 6% & 选中 #F7F8FA & 滚动条 #C1C1C1 */
+.wo-table .ant-table-thead > tr > th {
+  height: var(--wo-table-header-h);
+  background: var(--wo-table-header-bg);
+  color: var(--wo-text-heading);
+  font-weight: 600;
+  padding: 10px 16px;
+}
+.wo-table .ant-table-tbody > tr:hover > td,
+.wo-table .ant-table-tbody > tr.ant-table-row-hover > td {
+  background: var(--wo-table-row-hover) !important;
+}
+.wo-table .ant-table-tbody > tr.ant-table-row-selected > td {
+  background: var(--wo-table-row-selected);
+}
+.wo-table .ant-table-body::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+.wo-table .ant-table-body::-webkit-scrollbar-thumb {
+  background: var(--wo-bg-scrollbar);
+  border-radius: 4px;
+}
+
+/* 弹窗 & 抽屉 45% 蒙层、56px 顶底栏与 24px 左右边距 */
+.ant-modal-mask,
+.ant-drawer-mask {
+  background-color: var(--wo-bg-mask);
+}
+.wo-modal .ant-modal-header,
+.wo-drawer .ant-drawer-header {
+  height: var(--wo-modal-header-h);
+  padding: 16px var(--wo-modal-padding-x);
+}
+.wo-modal .ant-modal-footer {
+  height: var(--wo-modal-footer-h);
+  padding: 12px var(--wo-modal-padding-x);
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 全局 Message 顶部距上方 60px */
+.ant-message {
+  top: 60px !important;
+}
+
+/* 等宽右对齐数值工具类 */
+.wo-num {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
