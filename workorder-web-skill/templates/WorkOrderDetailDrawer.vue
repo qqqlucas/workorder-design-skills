@@ -4,33 +4,38 @@
     v-if="visible"
     :class="['wo-detail-layer', { 'is-sidebar-collapsed': sidebarCollapsed }]"
   >
-    <!-- 局部蒙层：仅宽态 1196px 开启，覆盖内容区而不遮顶栏(48)/侧栏(208|56)/页签(40) -->
+    <!-- 局部蒙层：仅可编辑模块宽态 1196px 开启，覆盖内容区而不遮顶栏(48)/侧栏(208|56)/页签(40) -->
     <div
-      v-if="expanded"
+      v-if="expanded && !readonly"
       class="wo-detail-mask"
       @click="handleMaskClick"
     />
 
-    <div :class="['wo-detail-panel', { 'is-wide': expanded }]">
+    <div :class="['wo-detail-panel', { 'is-wide': expanded && !readonly }]">
     <!-- 1. 工单头部（固定置顶） -->
     <div class="wo-d-head">
+      <div v-if="drillStack.length" class="wo-d-drill-bar">
+        <a @click="handleDrillBack"><a-icon type="left" /> 返回上一单（{{ drillStack[drillStack.length - 1] }}）</a>
+      </div>
       <div class="wo-d-head-top">
         <div class="wo-d-title-grp">
           <h2 class="wo-d-title">{{ order.title || '工单详情' }}</h2>
           <a-tag v-if="order.typeLabel" color="default">{{ order.typeLabel }}</a-tag>
           <a-tag :color="statusTagColor">{{ statusLabel }}</a-tag>
-          <span class="wo-d-code">
+          <span class="wo-d-code wo-tabular">
             {{ order.id || '—' }}
             <a-icon type="copy" class="wo-copy" title="复制单号" @click="copyOrderId" />
           </span>
         </div>
         <div class="wo-d-actions">
-          <a-button v-if="!expanded" type="primary" size="small" @click="expanded = true">
-            {{ (readonly || isTerminal) ? '展开全览' : '展开编辑' }}
-          </a-button>
-          <a-button v-else size="small" class="wo-btn-secondary" @click="handleCollapse">
-            收起预览
-          </a-button>
+          <template v-if="!readonly">
+            <a-button v-if="!expanded" type="primary" size="small" @click="expanded = true">
+              {{ isTerminal ? '展开全览' : '展开编辑' }}
+            </a-button>
+            <a-button v-else size="small" class="wo-btn-secondary" @click="handleCollapse">
+              收起预览
+            </a-button>
+          </template>
           <a-button type="link" size="small" icon="close" @click="handleClose" />
         </div>
       </div>
@@ -42,8 +47,8 @@
         <span>{{ order.org || '—' }}</span>
       </div>
 
-      <!-- 窄态摘要条：不展开也能判断归属与结果 -->
-      <div v-if="!expanded" class="wo-d-narrow-bar">
+      <!-- 窄态摘要条：仅双态可编辑模块展示；纯只读单态固定 706px 不展示 -->
+      <div v-if="!expanded && !readonly" class="wo-d-narrow-bar">
         <div>
           执行人：<a @click="expanded = true">{{ executorSummary }}</a>
           <span class="wo-sep">|</span>
@@ -210,8 +215,8 @@
           </div>
         </section>
 
-        <!-- ③ 判定结论与评价结算（m10 + m11） -->
-        <section class="wo-d-section">
+        <!-- ③ 判定结论与评价结算（m10 + m11）：业务不适用（hasAcceptance === false）时整块隐藏 -->
+        <section v-if="order.hasAcceptance !== false" class="wo-d-section">
           <header class="wo-d-sec-hd">
             <h3>判定结论与评价结算</h3>
             <span>结果闭环区</span>
@@ -282,19 +287,18 @@
             </div>
           </section>
 
-          <section class="wo-d-section">
+          <section v-if="relatedList.length" class="wo-d-section">
             <header class="wo-d-sec-hd"><h3>关联工单（{{ relatedList.length }}）</h3><span>只读</span></header>
-            <div v-if="!relatedList.length" class="wo-empty-box">暂无关联工单</div>
             <div v-for="(rel, i) in relatedList" :key="'rel' + i" class="wo-related">
-              <a @click="$emit('drill-down', rel.id)">{{ rel.id }}</a>
+              <a @click="handleDrillDown(rel.id)">{{ rel.id }}</a>
               <div class="wo-related-sub">{{ rel.title }}</div>
             </div>
           </section>
         </template>
       </div>
 
-      <!-- 3. 右辅栏 273px（仅宽态；三块均空时自动隐藏并通栏展示） -->
-      <aside v-if="expanded && hasRightColumn" class="wo-d-right">
+      <!-- 3. 右辅栏 273px（仅可编辑模块宽态；三块均空时自动隐藏并通栏展示） -->
+      <aside v-if="expanded && !readonly && hasRightColumn" class="wo-d-right">
         <section class="wo-d-section">
           <header class="wo-d-sec-hd">
             <h3>执行人（{{ executors.length }}）</h3>
@@ -324,23 +328,18 @@
           <header class="wo-d-sec-hd"><h3>关联工单（{{ relatedList.length }}）</h3><span class="wo-sec-act">只读</span></header>
           <div v-if="!relatedList.length" class="wo-empty-box">暂无关联工单</div>
           <div v-for="(rel, i) in relatedList" :key="'rrel' + i" class="wo-related">
-            <a @click="$emit('drill-down', rel.id)">{{ rel.id }}</a>
+            <a @click="handleDrillDown(rel.id)">{{ rel.id }}</a>
             <div class="wo-related-sub">{{ rel.title }}</div>
           </div>
         </section>
       </aside>
     </div>
 
-    <!-- 4. 页脚（仅宽态）；有编辑权限才出现提交按钮，否则只留关闭 -->
-    <div v-if="expanded" :class="['wo-d-footer', { 'is-submit': canEdit }]">
-      <span class="wo-foot-note">
-        {{ canEdit ? '修改仅作用于本工单，提交后写入处理动态' : '平台只读：人员、附件与金额均来自上游系统' }}
-      </span>
-      <template v-if="canEdit">
-        <a-button class="wo-btn-secondary" @click="handleCollapse">取消</a-button>
-        <a-button type="primary" :loading="submitting" @click="handleSave">确定</a-button>
-      </template>
-      <a-button v-else @click="handleClose">关闭</a-button>
+    <!-- 4. 页脚（仅可编辑宽态存在真实提交动作时渲染；纯只读单态与终态无底栏） -->
+    <div v-if="expanded && canEdit" class="wo-d-footer is-submit">
+      <span class="wo-foot-note">修改仅作用于本工单，提交后写入处理动态</span>
+      <a-button class="wo-btn-secondary" @click="handleCollapse">取消</a-button>
+      <a-button type="primary" :loading="submitting" @click="handleSave">确定</a-button>
     </div>
     </div>
   </div>
@@ -354,6 +353,7 @@ export default {
     readonly: { type: Boolean, default: false },
     sidebarCollapsed: { type: Boolean, default: false },
     maskClosable: { type: Boolean, default: true }, // 仅对只读/终态宽态生效；可编辑态强制禁点蒙层关闭
+    dirty: { type: Boolean, default: false }, // 宽态存在未保存修改时开启，收起/关闭/Esc 触发二次确认
     order: {
       type: Object,
       /* 以下为示例占位数据；接入时一律替换为接口真实字段，不得补造 */
@@ -441,6 +441,7 @@ export default {
       submitting: false,
       procTab: 'metrics',
       logFilter: 'all',
+      drillStack: [], // 关联工单原地钻取回退栈
     };
   },
   computed: {
@@ -552,6 +553,12 @@ export default {
       },
     },
   },
+  mounted() {
+    window.addEventListener('keydown', this.handleKeydown);
+  },
+  beforeDestroy() {
+    window.removeEventListener('keydown', this.handleKeydown);
+  },
   methods: {
     hasVal(v) {
       if (v === null || v === undefined) return false;
@@ -572,8 +579,38 @@ export default {
         this.$message.success(`已复制：${text}`);
       }
     },
+    confirmDiscard(onConfirm) {
+      if (!this.canEdit || !this.dirty) {
+        onConfirm();
+        return;
+      }
+      this.$confirm({
+        title: '存在未保存修改',
+        content: '离开将丢失当前未保存的内容，是否确认放弃？',
+        okText: '确定',
+        okType: 'danger',
+        cancelText: '取消',
+        onOk: onConfirm,
+      });
+    },
+    handleKeydown(e) {
+      if (!this.visible || e.key !== 'Escape') return;
+      this.handleClose();
+    },
+    handleDrillDown(targetId) {
+      if (this.order.id && this.order.id !== targetId) {
+        this.drillStack.push(this.order.id);
+      }
+      this.$emit('drill-down', targetId);
+    },
+    handleDrillBack() {
+      const prevId = this.drillStack.pop();
+      if (prevId) this.$emit('drill-down', prevId);
+    },
     handleCollapse() {
-      this.expanded = false;
+      this.confirmDiscard(() => {
+        this.expanded = false;
+      });
     },
     handleMaskClick() {
       // 可编辑态含填写项，严格禁止点击蒙层关闭
@@ -581,8 +618,11 @@ export default {
       this.handleClose();
     },
     handleClose() {
-      this.expanded = false;
-      this.$emit('close');
+      this.confirmDiscard(() => {
+        this.expanded = false;
+        this.drillStack = [];
+        this.$emit('close');
+      });
     },
     async handleSave() {
       const ratioSum = this.executors.reduce((s, e) => s + Number(e.ratio || 0), 0);
@@ -611,7 +651,7 @@ export default {
   left: var(--wo-sidebar-w, 208px);
   right: 0;
   bottom: 0;
-  z-index: 30;
+  z-index: var(--wo-z-detail, 30);
   pointer-events: none;
 }
 .wo-detail-layer.is-sidebar-collapsed {
@@ -622,7 +662,7 @@ export default {
   inset: 0;
   background: var(--wo-bg-mask, rgba(0, 0, 0, 0.45));
   pointer-events: auto;
-  animation: woDetailMaskFade 0.25s ease;
+  animation: woDetailMaskFade var(--wo-dur-base, 250ms) ease;
 }
 @keyframes woDetailMaskFade {
   from { opacity: 0; }
@@ -643,9 +683,11 @@ export default {
   overflow: hidden;
   z-index: 1;
   pointer-events: auto;
-  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: width var(--wo-dur-drawer, 600ms) var(--wo-ease-standard, cubic-bezier(0.22, 1, 0.36, 1));
 }
 .wo-detail-panel.is-wide { width: min(1196px, calc(100% - 32px)); }
+.wo-d-drill-bar { margin-bottom: 6px; font-size: 12px; }
+.wo-d-drill-bar a { color: var(--wo-brand, #0e5ce3); cursor: pointer; }
 
 /* 1. 头部 */
 .wo-d-head {
@@ -743,7 +785,10 @@ export default {
 }
 .wo-d-table tbody tr:last-child td { border-bottom: none; }
 .wo-d-table .strong { font-weight: 600; }
-.wo-d-table th.num, .wo-d-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.wo-d-table th.num, .wo-d-table td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
 .wo-table-scroll { overflow: auto; }
 .wo-td-empty { text-align: center; color: var(--wo-text-tertiary, #7c8698); padding: 24px 0 !important; }
 
@@ -760,7 +805,11 @@ export default {
 .wo-kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 10px; margin-bottom: 14px; }
 .wo-kpi { background: var(--wo-bg-subtle, #f8f9fb); border-radius: 6px; padding: 10px 14px; min-width: 0; }
 .wo-kpi span { display: block; font-size: 11.5px; color: var(--wo-text-tertiary, #7c8698); }
-.wo-kpi b { display: block; margin-top: 2px; font-size: 18px; font-weight: 700; color: var(--wo-text-heading, #1f2633); }
+.wo-kpi b {
+  display: block; margin-top: 2px; font-size: 18px; font-weight: 700;
+  color: var(--wo-text-heading, #1f2633);
+  font-variant-numeric: tabular-nums;
+}
 .wo-sub-title { font-size: 12.5px; font-weight: 700; color: var(--wo-text-heading, #1f2633); margin: 14px 0 8px; }
 .wo-sub-note { margin-left: 8px; font-weight: 400; color: var(--wo-text-tertiary, #7c8698); }
 

@@ -1,14 +1,14 @@
 <template>
   <!-- uni-app + Vue 3 希望工单宝首页（对齐 982:7199 & 06a 1:7：无底部 TabBar，模块化叠层蓝白卡 + 班长班务管理 + 日程 + 排名） -->
   <view class="wo-home">
-    <!-- 1. 叠层「工单收入 + 我的工单」合体卡 -->
+    <!-- 1. 叠层「工单收入 + 我的工单」合体卡（支持含收入 / 无收入紧凑顶图双态 + 3/4 列统计） -->
     <view class="wo-hero-stack">
-      <view class="wo-income-head" @tap="$emit('open-income')">
+      <view :class="['wo-income-head', { 'is-compact': !showIncome }]" @tap="$emit('open-income')">
         <view class="wo-row-b">
           <text class="wo-inc-title">工单收入</text>
           <text class="wo-inc-more">明细 ›</text>
         </view>
-        <view class="wo-inc-nums">
+        <view v-if="showIncome" class="wo-inc-nums">
           <view class="wo-inc-col">
             <text class="wo-inc-val"><text class="wo-yen">¥</text>{{ summary.todayIncome }}</text>
             <text class="wo-inc-lbl">今日收入</text>
@@ -23,8 +23,9 @@
       <view class="wo-order-overlap" @tap="$emit('open-tasks')">
         <view class="wo-kpi-3">
           <view class="wo-kpi-c"><text class="wo-kpi-n">{{ summary.todayCount }}</text><text class="wo-kpi-l">今日工单</text></view>
-          <view class="wo-kpi-c"><text class="wo-kpi-n">{{ summary.monthCount }}</text><text class="wo-kpi-l">本月工单</text></view>
           <view class="wo-kpi-c"><text class="wo-kpi-n">{{ summary.todayDone }}</text><text class="wo-kpi-l">今日完成</text></view>
+          <view class="wo-kpi-c"><text class="wo-kpi-n">{{ summary.monthCount }}</text><text class="wo-kpi-l">本月工单</text></view>
+          <view v-if="summary.monthDone !== undefined" class="wo-kpi-c"><text class="wo-kpi-n">{{ summary.monthDone }}</text><text class="wo-kpi-l">本月完成</text></view>
         </view>
         <view class="wo-row-b wo-order-foot">
           <text class="wo-foot-tip">还有 {{ summary.pendingCount }} 个工单未完成</text>
@@ -150,10 +151,11 @@
 <script setup>
 defineProps({
   isLeader: { type: Boolean, default: true },
+  showIncome: { type: Boolean, default: true }, // false 时切换为「新版无收入（紧凑顶图）」状态
   user: { type: Object, default: () => ({ name: '员工A', code: 'emp001' }) },
   summary: {
     type: Object,
-    default: () => ({ todayIncome: '150.00', monthIncome: '12,850.00', todayCount: 3, monthCount: 38, todayDone: 25, pendingCount: 2 }),
+    default: () => ({ todayIncome: '150.00', monthIncome: '12,850.00', todayCount: 3, todayDone: 25, monthCount: 38, monthDone: 38, pendingCount: 2 }),
   },
   schedules: {
     type: Array,
@@ -176,6 +178,7 @@ defineEmits(['open-income', 'open-tasks', 'new-order', 'open-preshift', 'open-ha
 .wo-income-head {
   background: linear-gradient(135deg, #255ED4, #4D7EE6); padding: 28rpx 28rpx 48rpx; color: #FFFFFF;
 }
+.wo-income-head.is-compact { padding: 24rpx 28rpx 44rpx; }
 .wo-inc-title { font-size: 28rpx; color: rgba(255,255,255,0.9); }
 .wo-inc-more { font-size: 26rpx; color: rgba(255,255,255,0.85); }
 .wo-inc-nums { display: flex; margin-top: 20rpx; gap: 40rpx; }

@@ -6,9 +6,9 @@
       <view class="wo-card">
         <view class="wo-row-b">
           <view class="wo-row-g">
-            <text class="wo-ym-arr" @tap="shiftMonth(-1)">‹</text>
-            <text class="wo-ym-txt">{{ year }}年 {{ month }}月</text>
-            <text class="wo-ym-arr" @tap="shiftMonth(1)">›</text>
+            <text class="wo-ym-arr" @tap="shiftPeriod(-1)">‹</text>
+            <text class="wo-ym-txt">{{ periodTitle }}</text>
+            <text class="wo-ym-arr" @tap="shiftPeriod(1)">›</text>
           </view>
           <text class="wo-month-done">已完成{{ monthDoneTotal }}单</text>
         </view>
@@ -116,6 +116,7 @@ defineEmits(['open-order', 'feedback']);
 
 const year = ref(2026);
 const month = ref(12);
+const weekIndex = ref(1); // 周视图下的周次索引（0~3），周态切周、月态切月
 const monthDoneTotal = ref(300);
 const monthExpanded = ref(false);
 const selectedDay = ref(8);
@@ -157,7 +158,15 @@ const fullMonthDays = Array.from({ length: 35 }, (_, idx) => {
   };
 });
 
-const visibleDays = computed(() => (monthExpanded.value ? fullMonthDays : weekDays));
+const visibleDays = computed(() => {
+  if (monthExpanded.value) return fullMonthDays;
+  const start = weekIndex.value * 7;
+  const slice = fullMonthDays.slice(start, start + 7);
+  return slice.length === 7 ? slice : weekDays;
+});
+const periodTitle = computed(() =>
+  monthExpanded.value ? `${year.value}年 ${month.value}月` : `${year.value}年 ${month.value}月 · 第${weekIndex.value + 1}周`,
+);
 const currentDayInfo = computed(() => fullMonthDays.find(d => d.day === selectedDay.value && !d.muted) || weekDays[2]);
 
 const dayOrders = [
@@ -172,6 +181,22 @@ function shiftMonth(d) {
   month.value += d;
   if (month.value < 1) { month.value = 12; year.value--; }
   if (month.value > 12) { month.value = 1; year.value++; }
+}
+function shiftPeriod(d) {
+  if (monthExpanded.value) {
+    shiftMonth(d);
+    return;
+  }
+  const next = weekIndex.value + d;
+  if (next < 0) {
+    shiftMonth(-1);
+    weekIndex.value = 3;
+  } else if (next > 3) {
+    shiftMonth(1);
+    weekIndex.value = 0;
+  } else {
+    weekIndex.value = next;
+  }
 }
 function cycleFilter() {
   const opts = ['全部', '已完成', '进行中'];

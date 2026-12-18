@@ -4,6 +4,15 @@
    ========================================================================== */
 
 :root {
+  /* Typography — 全站统一无衬线字体；禁止对工单号/数值/时间/手机号改用 monospace 等宽代码字体 */
+  --wo-font-sans: "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  --wo-fs-xs: 12px;
+  --wo-fs-sm: 13px;
+  --wo-fs-base: 14px;
+  --wo-fs-md: 16px;
+  --wo-fs-lg: 18px;
+  --wo-fs-kpi: 20px;
+
   /* Brand & Semantic */
   --wo-brand: #0E5CE3;
   --wo-brand-hover: #0A4AC0;
@@ -27,6 +36,7 @@
   --wo-table-header-h: 44px;
   --wo-table-row-hover: #F1F5FD;
   --wo-table-row-selected: #F7F8FA;
+  --wo-table-row-active: #EBF2FF;    /* 右侧详情打开时，左侧对应行的激活高亮态 */
   --wo-table-row-compact: 40px;
   --wo-table-row-default: 48px;
   --wo-table-row-comfortable: 64px;
@@ -77,6 +87,29 @@
   /* Shadows */
   --wo-shadow-popover: 0 6px 16px rgba(15, 23, 42, 0.12), 0 1px 3px rgba(15, 23, 42, 0.06);
   --wo-shadow-drawer: -4px 0 20px rgba(15, 23, 42, 0.10);
+
+  /* Z-Index Scale (严格分层，防固定列/蒙层/浮层穿模) */
+  --wo-z-table-sticky: 2;
+  --wo-z-nav: 20;
+  --wo-z-detail: 30;
+  --wo-z-modal: 1000;
+  --wo-z-popover: 1050;
+  --wo-z-lightbox: 1100;
+  --wo-z-message: 1200;
+
+  /* Motion */
+  --wo-ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --wo-dur-fast: 150ms;
+  --wo-dur-base: 250ms;
+  --wo-dur-drawer: 600ms;
+
+  /* Chart Palette (ECharts 6 色序列) */
+  --wo-chart-1: #0E5CE3;
+  --wo-chart-2: #05B091;
+  --wo-chart-3: #F59E0B;
+  --wo-chart-4: #6366F1;
+  --wo-chart-5: #0EA5E9;
+  --wo-chart-6: #94A3B8;
 }
 
 /* ==========================================================================
@@ -112,6 +145,12 @@
 .wo-table .ant-table-tbody > tr.ant-table-row-selected > td {
   background: var(--wo-table-row-selected);
 }
+.wo-table .ant-table-tbody > tr.wo-row-active > td {
+  background: var(--wo-table-row-active) !important;
+}
+.wo-table .ant-table-tbody > tr.wo-row-active > td:first-child {
+  box-shadow: inset 2px 0 0 var(--wo-brand);
+}
 .wo-table .ant-table-body::-webkit-scrollbar {
   height: 8px;
   width: 8px;
@@ -145,7 +184,10 @@
   top: 60px !important;
 }
 
-/* 等宽右对齐数值工具类 */
+/* 等宽数字对齐（保持 PingFang SC 无衬线字体，严禁切换 monospace 代码字体） */
+.wo-tabular {
+  font-variant-numeric: tabular-nums;
+}
 .wo-num {
   font-variant-numeric: tabular-nums;
   text-align: right;

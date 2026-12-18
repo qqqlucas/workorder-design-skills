@@ -4,6 +4,9 @@
    ========================================================================== */
 
 page, :root {
+  /* Typography — 统一无衬线字体；禁止对单号/时间/手机号/数值改用 monospace 代码字体，仅开启 tabular-nums */
+  --wo-font-sans: "PingFang SC", -apple-system, BlinkMacSystemFont, "Roboto", "Helvetica Neue", sans-serif;
+
   /* Brand & Semantic Status (锁定) */
   --wo-brand: #0E5CE3;
   --wo-brand-pressed: #0958D9;
